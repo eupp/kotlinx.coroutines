@@ -4,6 +4,7 @@ package kotlinx.coroutines.lincheck
 import kotlinx.coroutines.*
 import kotlinx.coroutines.selects.*
 import kotlinx.coroutines.sync.*
+import org.jetbrains.lincheck.LincheckSettings.*
 import org.jetbrains.lincheck.datastructures.*
 
 @Param(name = "owner", gen = IntGen::class, conf = "0:2")
@@ -31,8 +32,9 @@ class MutexLincheckTest : AbstractLincheckTest() {
     @Operation
     fun holdsLock(@Param(name = "owner") owner: Int) = mutex.holdsLock(owner)
 
-    override fun <O : Options<O, *>> O.customize(isStressTest: Boolean): O =
-        actorsBefore(0)
+    override fun ScenarioGeneration.customize(isStressTest: Boolean) {
+        operationsBefore = 0
+    }
 
     private val Int.asOwnerOrNull get() = if (this == 0) null else this
 }

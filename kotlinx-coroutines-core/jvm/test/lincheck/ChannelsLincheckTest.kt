@@ -8,6 +8,8 @@ import kotlinx.coroutines.channels.Channel.Factory.CONFLATED
 import kotlinx.coroutines.channels.Channel.Factory.RENDEZVOUS
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.selects.*
+import org.jetbrains.lincheck.LincheckSettings.*
+import org.jetbrains.lincheck.LincheckSettings.TestingStrategy.*
 import org.jetbrains.lincheck.datastructures.*
 
 class RendezvousChannelLincheckTest : ChannelLincheckTestBaseWithOnSend(
@@ -154,11 +156,14 @@ abstract class ChannelLincheckTestBase(
         (c as? BufferedChannel<*>)?.checkSegmentStructureInvariants()
     }
 
-    override fun <O : Options<O, *>> O.customize(isStressTest: Boolean) =
-        actorsBefore(0).sequentialSpecification(sequentialSpecification)
+    override fun ScenarioGeneration.customize(isStressTest: Boolean) {
+        operationsBefore = 0
+        sequentialSpecification = this@ChannelLincheckTestBase.sequentialSpecification
+    }
 
-    override fun ModelCheckingOptions.customize(isStressTest: Boolean) =
-        checkObstructionFreedom(obstructionFree)
+    override fun ModelChecking.customize(isStressTest: Boolean) {
+        checkObstructionFreedom = obstructionFree
+    }
 }
 
 private class NumberedCancellationException(number: Int) : CancellationException() {

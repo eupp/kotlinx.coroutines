@@ -4,6 +4,8 @@ package kotlinx.coroutines.lincheck
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.internal.*
+import org.jetbrains.lincheck.LincheckSettings.*
+import org.jetbrains.lincheck.LincheckSettings.TestingStrategy.*
 import org.jetbrains.lincheck.datastructures.*
 import org.jetbrains.lincheck.datastructures.verifier.QuiescentConsistencyVerifier
 import org.jetbrains.lincheck.datastructures.verifier.QuiescentConsistent
@@ -21,11 +23,13 @@ internal abstract class AbstractLockFreeTaskQueueWithoutRemoveLincheckTest(
     @Operation
     fun addLast(@Param(name = "value") value: Int) = q.addLast(value)
 
-    override fun <O : Options<O, *>> O.customize(isStressTest: Boolean): O =
-        verifier(QuiescentConsistencyVerifier::class.java)
+    override fun ScenarioGeneration.customize(isStressTest: Boolean) {
+        verifier = QuiescentConsistencyVerifier::class.java
+    }
 
-    override fun ModelCheckingOptions.customize(isStressTest: Boolean) =
-        checkObstructionFreedom()
+    override fun ModelChecking.customize(isStressTest: Boolean) {
+        checkObstructionFreedom = true
+    }
 }
 
 internal class MCLockFreeTaskQueueWithRemoveLincheckTest : AbstractLockFreeTaskQueueWithoutRemoveLincheckTest(singleConsumer = false) {

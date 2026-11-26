@@ -2,6 +2,7 @@ package kotlinx.coroutines.internal
 
 import kotlinx.atomicfu.*
 import kotlinx.coroutines.*
+import org.jetbrains.lincheck.LincheckSettings.*
 import org.jetbrains.lincheck.datastructures.*
 
 /**
@@ -46,8 +47,9 @@ abstract class OnDemandAllocatingSequentialPool(private val maxCapacity: Int) {
 }
 
 class OnDemandAllocatingPool3LincheckTest : OnDemandAllocatingPoolLincheckTest(3) {
-    override fun <O : Options<O, *>> O.customize(isStressTest: Boolean): O =
-        this.sequentialSpecification(OnDemandAllocatingSequentialPool3::class.java)
+    override fun ScenarioGeneration.customize(isStressTest: Boolean) {
+        sequentialSpecification = OnDemandAllocatingSequentialPool3::class.java
+    }
 }
 
 class OnDemandAllocatingSequentialPool3 : OnDemandAllocatingSequentialPool(3)

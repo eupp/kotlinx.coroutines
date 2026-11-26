@@ -3,6 +3,8 @@ package kotlinx.coroutines.lincheck
 
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.*
+import org.jetbrains.lincheck.LincheckSettings.*
+import org.jetbrains.lincheck.LincheckSettings.TestingStrategy.*
 import org.jetbrains.lincheck.datastructures.*
 
 abstract class SemaphoreLincheckTestBase(permits: Int) : AbstractLincheckTest() {
@@ -17,11 +19,13 @@ abstract class SemaphoreLincheckTestBase(permits: Int) : AbstractLincheckTest() 
     @Operation
     fun release() = semaphore.release()
 
-    override fun <O : Options<O, *>> O.customize(isStressTest: Boolean): O =
-        actorsBefore(0)
+    override fun ScenarioGeneration.customize(isStressTest: Boolean) {
+        operationsBefore = 0
+    }
 
-    override fun ModelCheckingOptions.customize(isStressTest: Boolean) =
-        checkObstructionFreedom()
+    override fun ModelChecking.customize(isStressTest: Boolean) {
+        checkObstructionFreedom = true
+    }
 }
 
 class Semaphore1LincheckTest : SemaphoreLincheckTestBase(1)
